@@ -3,33 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#080d16">
-<meta name="description" content="马修哥 / AIGC：7 年全品类起号操盘手 × 自研 4 层 16 模块全自动视频制片系统公开架构展示页。">
+<meta name="theme-color" content="#070b13">
+<meta name="description" content="马修哥 / AIGC：7 年全品类起号操盘手 × 自研 4 层 16 模块全自动视频制片系统公开架构与协助方案展示页。">
 <title>马修哥 / AIGC｜一个人，一台电脑，跑通海内外 9 平台全自动制片厂</title>
 <style>
+  @property --border-angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+  }
+
   :root {
-    --ink: #080d16;
-    --ink-2: #0d1422;
-    --ink-3: #131c2e;
+    --ink: #070b13;
+    --ink-2: #0c1220;
+    --ink-3: #121a2c;
     --paper: #f6f4ed;
-    --paper-2: #ece9df;
+    --paper-2: #ece8dc;
     --text: #f5f7fb;
-    --muted: #9aa7ba;
-    --dark-text: #111622;
-    --dark-muted: #525d6f;
-    --line: rgba(232, 238, 248, 0.12);
-    --line-paper: rgba(17, 22, 34, 0.12);
+    --muted: #98a6bb;
+    --dark-text: #101521;
+    --dark-muted: #525d70;
+    --line: rgba(232, 238, 248, 0.11);
+    --line-paper: rgba(16, 21, 33, 0.11);
     --gold: #d4a13b;
-    --gold-hi: #f5cb6c;
-    --gold-deep: #96640c;
-    --blue: #4f86ff;
+    --gold-hi: #f6cf71;
+    --gold-deep: #95630a;
+    --blue: #528bff;
     --emerald: #34d399;
     --crimson: #f87171;
-    --crimson-dark: #b91c1c;
     --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    --radius: 16px;
-    --shadow: 0 28px 70px rgba(0, 0, 0, 0.34);
+    --shadow: 0 30px 80px rgba(0, 0, 0, 0.42);
   }
 
   * { box-sizing: border-box; }
@@ -45,21 +49,32 @@
   }
   body.modal-open { overflow: hidden; }
   a { color: inherit; text-decoration: none; }
-  button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
+  button, input { font: inherit; }
+  button { cursor: pointer; border: 0; background: none; color: inherit; }
   img, video { display: block; max-width: 100%; }
 
   .container { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
 
+  /* Top Hairline Reading Progress */
+  .scroll-progress {
+    position: fixed; top: 0; left: 0; z-index: 90;
+    height: 2.5px; width: 0%;
+    background: linear-gradient(90deg, #d4a13b 0%, #ffe08a 60%, #528bff 100%);
+    box-shadow: 0 0 12px rgba(246, 207, 113, 0.7);
+    pointer-events: none;
+    transition: width .08s linear;
+  }
+
   /* Sticky Glass Header */
   .site-header {
     position: sticky; top: 0; z-index: 60;
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    background: rgba(8, 13, 22, 0.78);
+    backdrop-filter: blur(22px) saturate(150%);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    background: rgba(7, 11, 19, 0.76);
     border-bottom: 1px solid var(--line);
   }
   .nav-inner {
-    height: 64px;
+    height: 66px;
     display: flex; align-items: center; justify-content: space-between; gap: 16px;
   }
   .brand {
@@ -69,144 +84,194 @@
   .brand-dot {
     width: 9px; height: 9px; border-radius: 50%;
     background: var(--gold);
-    box-shadow: 0 0 12px rgba(212, 161, 59, 0.7);
+    box-shadow: 0 0 14px rgba(212, 161, 59, 0.8);
   }
   .nav-links {
-    display: flex; align-items: center; gap: 24px;
+    display: flex; align-items: center; gap: 22px;
     font-size: 13.5px; color: var(--muted); font-weight: 500;
   }
-  .nav-links a { transition: color .2s; white-space: nowrap; }
-  .nav-links a:hover { color: #ffffff; }
-  .nav-cta {
-    padding: 8px 16px; border-radius: 99px;
-    background: linear-gradient(135deg, #d4a13b 0%, #f1ca69 100%);
-    color: #090d14; font-weight: 800; font-size: 13px; white-space: nowrap;
-    transition: transform .18s, box-shadow .18s;
+  .nav-links a {
+    position: relative; padding: 6px 0; transition: color .2s; white-space: nowrap;
   }
-  .nav-cta:hover { transform: translateY(-1px); box-shadow: 0 10px 26px rgba(212, 161, 59, 0.3); }
+  .nav-links a::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+    background: var(--gold-hi); transform: scaleX(0); transform-origin: center;
+    transition: transform .24s cubic-bezier(.22,1,.36,1);
+    border-radius: 2px;
+  }
+  .nav-links a:hover, .nav-links a.active { color: #ffffff; }
+  .nav-links a.active::after { transform: scaleX(1); }
+
+  /* Shimmer Gold Buttons */
+  .nav-cta, .btn-primary {
+    position: relative; overflow: hidden;
+    background: linear-gradient(135deg, #d4a13b 0%, #f6cf71 52%, #d9a53b 100%);
+    color: #080c14; font-weight: 900;
+    transition: transform .22s cubic-bezier(.22,1,.36,1), box-shadow .22s ease;
+  }
+  .nav-cta::before, .btn-primary::before {
+    content: ""; position: absolute; top: 0; left: -110%; width: 65%; height: 100%;
+    background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,0.5) 50%, transparent 80%);
+    transform: skewX(-18deg);
+    transition: left .65s ease;
+    pointer-events: none;
+  }
+  .nav-cta:hover::before, .btn-primary:hover::before { left: 140%; }
+  .nav-cta {
+    padding: 9px 17px; border-radius: 99px; font-size: 13px; white-space: nowrap;
+    box-shadow: 0 8px 22px rgba(212, 161, 59, 0.24);
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .nav-cta:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(212, 161, 59, 0.38); }
+  .btn-primary {
+    padding: 13px 24px; border-radius: 12px; font-size: 14.5px;
+    box-shadow: 0 16px 34px rgba(212, 161, 59, 0.26);
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 22px 42px rgba(212, 161, 59, 0.38); }
+  .btn-secondary {
+    padding: 13px 22px; border-radius: 12px;
+    background: rgba(255,255,255,0.055);
+    border: 1px solid rgba(255,255,255,0.18);
+    color: #f5f7fb; font-weight: 700; font-size: 14.5px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    transition: background .2s, border-color .2s, transform .2s;
+  }
+  .btn-secondary:hover { background: rgba(255,255,255,0.11); border-color: rgba(246,207,113,0.45); transform: translateY(-1px); }
+
+  /* Cursor Spotlight Card System */
+  .spot {
+    position: relative;
+    --mx: 50%; --my: 50%;
+  }
+  .spot::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit;
+    background: radial-gradient(380px circle at var(--mx) var(--my), rgba(246, 207, 113, 0.13), transparent 62%);
+    opacity: 0; transition: opacity .28s ease; pointer-events: none; z-index: 0;
+  }
+  .spot:hover::after { opacity: 1; }
+  .spot > * { position: relative; z-index: 1; }
 
   /* Hero */
   .hero {
     position: relative;
-    padding: 58px 0 64px;
+    padding: 62px 0 74px;
     overflow: hidden;
     background:
-      radial-gradient(circle 540px at 84% 16%, rgba(212, 161, 59, 0.16), transparent 65%),
-      radial-gradient(circle 520px at 12% 88%, rgba(79, 134, 255, 0.16), transparent 65%),
-      linear-gradient(180deg, #080d16 0%, #0b111e 100%);
+      radial-gradient(ellipse 680px 460px at 84% 14%, rgba(212, 161, 59, 0.18), transparent 64%),
+      radial-gradient(ellipse 620px 520px at 10% 88%, rgba(82, 139, 255, 0.17), transparent 65%),
+      linear-gradient(180deg, #070b13 0%, #0b111e 100%);
+  }
+  #heroCanvas {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0; opacity: 0.72;
   }
   .hero-grid-bg {
-    position: absolute; inset: 0; pointer-events: none;
+    position: absolute; inset: 0; pointer-events: none; z-index: 0;
     background-image:
-      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      linear-gradient(rgba(255,255,255,0.028) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.028) 1px, transparent 1px);
     background-size: 56px 56px;
-    mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, #000 35%, transparent 100%);
+    mask-image: radial-gradient(ellipse 82% 72% at 50% 45%, #000 35%, transparent 100%);
   }
   .hero-layout {
-    position: relative; z-index: 1;
+    position: relative; z-index: 2;
     display: grid; grid-template-columns: 1.02fr 1.08fr;
     gap: 44px; align-items: center;
   }
   .eyebrow {
     display: inline-flex; align-items: center; gap: 8px;
-    padding: 6px 13px; border-radius: 99px;
+    padding: 6px 14px; border-radius: 99px;
     background: rgba(212, 161, 59, 0.12);
-    border: 1px solid rgba(212, 161, 59, 0.4);
+    border: 1px solid rgba(212, 161, 59, 0.44);
     color: var(--gold-hi);
     font-size: 12px; font-weight: 700; letter-spacing: 0.4px;
     margin-bottom: 18px;
   }
   .pulse-dot {
     width: 7px; height: 7px; border-radius: 50%; background: var(--emerald);
+    box-shadow: 0 0 10px rgba(52, 211, 153, 0.8);
     animation: pulse 2s ease-in-out infinite;
   }
   @keyframes pulse {
     0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.45; transform: scale(0.85); }
+    50% { opacity: 0.4; transform: scale(0.82); }
   }
   .hero h1 {
     margin: 0 0 18px;
-    font-size: clamp(32px, 4.4vw, 50px);
-    font-weight: 900; line-height: 1.15; letter-spacing: -0.8px;
+    font-size: clamp(32px, 4.4vw, 52px);
+    font-weight: 900; line-height: 1.14; letter-spacing: -0.9px;
   }
-  .hero h1 .gold { color: var(--gold-hi); }
+  .hero h1 .gold {
+    background: linear-gradient(135deg, #f6cf71 0%, #ffe6a0 45%, #d4a13b 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
   .hero-lead {
     margin: 0 0 26px;
-    font-size: 15.5px; line-height: 1.68; color: #c7d2e2;
+    font-size: 15.5px; line-height: 1.7; color: #c7d2e2;
     max-width: 520px;
   }
-  .hero-actions {
-    display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 30px;
-  }
-  .btn-primary {
-    padding: 13px 24px; border-radius: 12px;
-    background: linear-gradient(135deg, #d4a13b 0%, #f5cb6c 100%);
-    color: #090d14; font-weight: 900; font-size: 14.5px;
-    box-shadow: 0 14px 30px rgba(212, 161, 59, 0.24);
-    transition: transform .18s, box-shadow .18s;
-  }
-  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 18px 36px rgba(212, 161, 59, 0.34); }
-  .btn-secondary {
-    padding: 13px 22px; border-radius: 12px;
-    background: rgba(255,255,255,0.06);
-    border: 1px solid rgba(255,255,255,0.18);
-    color: #f5f7fb; font-weight: 700; font-size: 14.5px;
-    transition: background .18s, border-color .18s;
-  }
-  .btn-secondary:hover { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.34); }
-  .hero-kpis {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
-  }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 30px; }
+  .hero-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
   .hero-kpi {
-    padding: 12px 12px; border-radius: 12px;
+    padding: 12px; border-radius: 13px;
     background: rgba(255,255,255,0.04);
     border: 1px solid var(--line);
+    backdrop-filter: blur(8px);
+    transition: border-color .22s, transform .22s;
   }
-  .hero-kpi .v { font-size: 16px; font-weight: 900; color: var(--gold-hi); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .hero-kpi:hover { border-color: rgba(246, 207, 113, 0.45); transform: translateY(-2px); }
+  .hero-kpi .v { font-size: 15.5px; font-weight: 900; color: var(--gold-hi); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .hero-kpi .k { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
-  /* Interactive Hardware Console (codex_v7 inspired) */
+  /* 3D Interactive Hardware Console */
+  .console-perspective { perspective: 1100px; }
   .console-shell {
-    background: linear-gradient(180deg, #161c29 0%, #0e131d 100%);
-    border: 1.5px solid rgba(212, 161, 59, 0.36);
-    border-radius: 20px;
+    position: relative;
+    background: linear-gradient(165deg, #182032 0%, #0d1320 100%);
+    border: 1.5px solid rgba(246, 207, 113, 0.38);
+    border-radius: 22px;
     padding: 16px;
-    box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,0.08);
+    box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,0.12);
+    transform-style: preserve-3d;
+    transition: transform .16s ease-out, box-shadow .25s ease;
+    overflow: hidden;
   }
+  .console-glare {
+    position: absolute; inset: 0; pointer-events: none; z-index: 4;
+    background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 20%), rgba(255, 240, 200, 0.14), transparent 55%);
+    opacity: 0; transition: opacity .3s;
+  }
+  .console-shell:hover .console-glare { opacity: 1; }
   .console-top {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 2px 4px 12px;
-    border-bottom: 1px solid var(--line);
-    margin-bottom: 12px;
+    padding: 2px 4px 12px; border-bottom: 1px solid var(--line); margin-bottom: 12px;
     font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.8px; color: #cbd5e1;
   }
   .console-title { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
   .status-chip {
     display: inline-flex; align-items: center; gap: 6px;
-    padding: 3px 9px; border-radius: 99px;
-    background: rgba(52, 211, 153, 0.12);
-    border: 1px solid rgba(52, 211, 153, 0.38);
+    padding: 3px 10px; border-radius: 99px;
+    background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.4);
     color: var(--emerald); font-size: 10.5px; font-weight: 700;
   }
   .console-screen {
     position: relative; aspect-ratio: 16 / 9;
-    border-radius: 12px; overflow: hidden;
-    background: #06090f; border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 13px; overflow: hidden;
+    background: #06090f; border: 1px solid rgba(255,255,255,0.12);
   }
   .console-screen img {
     position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-    opacity: 0; transition: opacity .45s ease;
+    opacity: 0; transform: scale(1.03);
+    transition: opacity .5s ease, transform .7s cubic-bezier(.22,1,.36,1);
   }
-  .console-screen img.active { opacity: 1; }
+  .console-screen img.active { opacity: 1; transform: scale(1); }
   .console-cap {
     position: absolute; left: 10px; right: 10px; bottom: 10px;
     display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    padding: 7px 12px; border-radius: 9px;
-    background: rgba(8, 13, 22, 0.78);
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(255,255,255,0.14);
-    font-size: 12px; color: #f8fafc;
+    padding: 8px 12px; border-radius: 10px;
+    background: rgba(7, 11, 19, 0.82); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.14); font-size: 12px; color: #f8fafc;
   }
   .eq-bars { display: inline-flex; align-items: flex-end; gap: 3px; height: 16px; }
   .eq-bars span {
@@ -218,250 +283,187 @@
   .eq-bars span:nth-child(4) { animation-delay: .52s; }
   .eq-bars span:nth-child(5) { animation-delay: .28s; }
   @keyframes eq {
-    0%, 100% { height: 5px; opacity: .65; }
+    0%, 100% { height: 5px; opacity: .6; }
     50% { height: 15px; opacity: 1; }
   }
-  .console-tabs {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
-    margin-top: 12px;
-  }
+  .console-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
   .console-tab {
     padding: 9px 6px; border-radius: 10px;
-    background: rgba(255,255,255,0.04);
-    border: 1px solid var(--line);
+    background: rgba(255,255,255,0.04); border: 1px solid var(--line);
     color: var(--muted); font-size: 11.5px; font-weight: 700;
     transition: all .2s; text-align: center;
   }
-  .console-tab:hover { background: rgba(255,255,255,0.08); color: #fff; }
+  .console-tab:hover { background: rgba(255,255,255,0.09); color: #fff; }
   .console-tab.active {
-    background: rgba(212, 161, 59, 0.16);
-    border-color: var(--gold);
-    color: var(--gold-hi);
+    background: rgba(212, 161, 59, 0.18); border-color: var(--gold-hi); color: var(--gold-hi);
+    box-shadow: 0 0 18px rgba(212, 161, 59, 0.16);
   }
 
   /* Section Base */
-  .section { padding: 78px 0; }
+  .section { padding: 84px 0; position: relative; }
   .section-paper { background: var(--paper); color: var(--dark-text); }
   .section-dark { background: var(--ink); color: var(--text); }
   .section-dark-alt { background: var(--ink-2); color: var(--text); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 
   .sec-eyebrow {
-    display: inline-block;
-    font-family: var(--mono); font-size: 11.5px; font-weight: 700;
-    letter-spacing: 1.4px; text-transform: uppercase;
+    display: inline-block; font-family: var(--mono); font-size: 11.5px; font-weight: 700;
+    letter-spacing: 1.5px; text-transform: uppercase;
     color: var(--gold-hi); margin-bottom: 10px;
   }
   .section-paper .sec-eyebrow { color: var(--gold-deep); }
   .sec-title {
     margin: 0 0 12px;
-    font-size: clamp(26px, 3.2vw, 38px);
-    font-weight: 900; line-height: 1.22; letter-spacing: -0.5px;
+    font-size: clamp(26px, 3.2vw, 40px);
+    font-weight: 900; line-height: 1.2; letter-spacing: -0.6px;
   }
   .sec-desc {
-    margin: 0 0 34px; font-size: 15px; line-height: 1.66;
+    margin: 0 0 36px; font-size: 15px; line-height: 1.68;
     color: var(--muted); max-width: 720px;
   }
   .section-paper .sec-desc { color: var(--dark-muted); }
 
   /* Reveal Animation */
   .reveal {
-    opacity: 0; transform: translateY(20px);
-    transition: opacity .6s ease, transform .6s ease;
+    opacity: 0; transform: translateY(22px);
+    transition: opacity .65s cubic-bezier(.22,1,.36,1), transform .65s cubic-bezier(.22,1,.36,1);
   }
   .reveal.is-visible { opacity: 1; transform: translateY(0); }
 
-  /* Section 01: Unified Standalone Self-Introduction (Paper) */
+  /* Section 01: Standalone Founder Self-Introduction */
   .founder-card {
-    display: grid;
-    grid-template-columns: 320px 1fr;
-    border-radius: 22px;
-    overflow: hidden;
-    border: 1px solid var(--line-paper);
-    background: #ffffff;
-    box-shadow: 0 22px 54px rgba(17, 22, 34, 0.08);
+    display: grid; grid-template-columns: 326px 1fr;
+    border-radius: 24px; overflow: hidden;
+    border: 1px solid var(--line-paper); background: #ffffff;
+    box-shadow: 0 26px 64px rgba(16, 21, 33, 0.09);
   }
   .founder-side {
-    background: linear-gradient(180deg, #0d1422 0%, #090d16 100%);
-    color: #f5f7fb;
-    padding: 22px;
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-    border-right: 1px solid rgba(212, 161, 59, 0.25);
+    background: linear-gradient(180deg, #0e1525 0%, #080c15 100%);
+    color: #f5f7fb; padding: 24px;
+    display: flex; flex-direction: column; gap: 18px;
+    border-right: 1px solid rgba(212, 161, 59, 0.28);
   }
   .founder-photo {
-    position: relative;
-    border-radius: 15px;
-    overflow: hidden;
-    border: 1.5px solid rgba(212, 161, 59, 0.42);
-    background: #0a0f18;
-    aspect-ratio: 5 / 6;
+    position: relative; border-radius: 16px; overflow: hidden;
+    border: 1.5px solid rgba(246, 207, 113, 0.48);
+    background: #090e18; aspect-ratio: 5 / 6;
+    box-shadow: 0 18px 36px rgba(0,0,0,0.45);
   }
-  .founder-photo img {
-    width: 100%; height: 100%; object-fit: cover; object-position: center top;
-  }
+  .founder-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center top; transition: transform .5s ease; }
+  .founder-photo:hover img { transform: scale(1.03); }
   .founder-nameplate {
-    position: absolute;
-    left: 10px; right: 10px; bottom: 10px;
-    padding: 8px 12px;
-    border-radius: 10px;
-    background: rgba(8, 13, 22, 0.8);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    position: absolute; left: 10px; right: 10px; bottom: 10px;
+    padding: 8px 12px; border-radius: 10px;
+    background: rgba(7, 11, 19, 0.82); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     font-size: 13px; font-weight: 800; color: #f8fafc;
     display: flex; align-items: center; justify-content: space-between;
   }
-  .founder-nameplate span {
-    color: var(--gold-hi); font-size: 11.5px; font-weight: 700;
-  }
-  .resume-ledger {
-    display: flex; flex-direction: column;
-    border-top: 1px solid rgba(255, 255, 255, 0.12);
-  }
+  .founder-nameplate span { color: var(--gold-hi); font-size: 11.5px; font-weight: 700; }
+  .resume-ledger { display: flex; flex-direction: column; border-top: 1px solid rgba(255, 255, 255, 0.12); }
   .ledger-row {
-    padding: 11px 2px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 11px 2px; border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     display: flex; flex-direction: column; gap: 3px;
   }
   .ledger-row:last-child { border-bottom: 0; padding-bottom: 2px; }
-  .ledger-k {
-    font-family: var(--mono);
-    font-size: 11px; font-weight: 700; letter-spacing: 0.6px;
-    color: var(--gold-hi);
-  }
-  .ledger-v {
-    font-size: 13.5px; font-weight: 600; color: #eef2f8; line-height: 1.45;
-  }
+  .ledger-k { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.6px; color: var(--gold-hi); }
+  .ledger-v { font-size: 13.5px; font-weight: 600; color: #eef2f8; line-height: 1.45; }
   .founder-story {
-    background: #fffdf8;
-    padding: 34px 40px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 22px;
+    background: #fffdf8; padding: 36px 42px;
+    display: flex; flex-direction: column; justify-content: center; gap: 22px;
   }
   .story-block {
-    padding-left: 16px;
-    border-left: 3px solid rgba(212, 161, 59, 0.55);
+    padding-left: 17px; border-left: 3px solid rgba(212, 161, 59, 0.58);
+    transition: border-color .2s;
   }
+  .story-block:hover { border-left-color: var(--gold-deep); }
   .story-block h3 {
-    margin: 0 0 7px;
-    font-size: 16.5px; font-weight: 900; color: var(--dark-text);
-    display: flex; align-items: center; gap: 8px;
+    margin: 0 0 7px; font-size: 16.5px; font-weight: 900; color: var(--dark-text);
+    display: flex; align-items: center; gap: 9px;
   }
   .story-num {
     display: inline-flex; align-items: center; justify-content: center;
-    width: 22px; height: 22px; border-radius: 6px;
+    width: 23px; height: 23px; border-radius: 7px;
     background: var(--ink); color: var(--gold-hi);
     font-size: 12px; font-weight: 800; flex-shrink: 0;
   }
-  .story-block p {
-    margin: 0;
-    font-size: 14.5px; line-height: 1.76; color: #364152;
-  }
+  .story-block p { margin: 0; font-size: 14.5px; line-height: 1.76; color: #364152; }
   .story-block p strong { color: #0f172a; }
 
-  /* Section 02: Market Quote Comparison (Dark) */
-  .cmp-layout {
-    display: grid; grid-template-columns: 310px 1fr; gap: 40px; align-items: center;
-  }
+  /* Section 02: Market Quote Comparison */
+  .cmp-layout { display: grid; grid-template-columns: 312px 1fr; gap: 40px; align-items: center; }
   .phone-proof {
-    background: #141b29;
-    border: 2px solid rgba(255,255,255,0.18);
-    border-radius: 26px; padding: 12px;
-    box-shadow: var(--shadow);
-    cursor: zoom-in;
-    transition: transform .2s, border-color .2s;
+    background: linear-gradient(180deg, #161f31 0%, #0d1320 100%);
+    border: 1.5px solid rgba(255,255,255,0.18);
+    border-radius: 26px; padding: 12px; box-shadow: var(--shadow);
+    cursor: zoom-in; transition: transform .24s ease, border-color .24s ease;
   }
-  .phone-proof:hover { transform: translateY(-4px); border-color: var(--gold); }
+  .phone-proof:hover { transform: translateY(-5px) scale(1.01); border-color: var(--gold-hi); }
   .phone-proof img { width: 100%; border-radius: 16px; }
-  .phone-proof-cap {
-    text-align: center; font-size: 12px; color: var(--gold-hi);
-    font-weight: 700; padding: 10px 4px 2px;
-  }
-  .bar-group { display: flex; flex-direction: column; gap: 18px; }
+  .phone-proof-cap { text-align: center; font-size: 12px; color: var(--gold-hi); font-weight: 700; padding: 10px 4px 2px; }
+  .bar-group { display: flex; flex-direction: column; gap: 16px; }
   .bar-card {
-    padding: 18px 22px; border-radius: 14px;
-    background: rgba(255,255,255,0.035);
-    border: 1px solid var(--line);
+    padding: 18px 22px; border-radius: 15px;
+    background: rgba(255,255,255,0.035); border: 1px solid var(--line);
+    transition: border-color .22s, transform .22s;
   }
+  .bar-card:hover { transform: translateX(4px); border-color: rgba(255,255,255,0.22); }
   .bar-card.ours {
-    background: rgba(212, 161, 59, 0.09);
-    border-color: rgba(212, 161, 59, 0.45);
+    background: rgba(212, 161, 59, 0.09); border-color: rgba(246, 207, 113, 0.45);
   }
-  .bar-head {
-    display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
-    margin-bottom: 10px;
-  }
+  .bar-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }
   .bar-head .lbl { font-size: 14.5px; font-weight: 700; }
-  .bar-head .val { font-size: 20px; font-weight: 900; color: var(--crimson); font-variant-numeric: tabular-nums; }
+  .bar-head .val { font-size: 21px; font-weight: 900; color: var(--crimson); font-variant-numeric: tabular-nums; }
   .bar-card.ours .bar-head .val { color: var(--gold-hi); }
-  .track {
-    height: 10px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden;
-  }
+  .track { height: 10px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; }
   .fill {
-    height: 100%; border-radius: 99px;
+    height: 100%; border-radius: 99px; width: 0%;
     background: linear-gradient(90deg, #b91c1c, #f87171);
+    transition: width 1.15s cubic-bezier(.22, 1, .36, 1);
   }
-  .bar-card.ours .fill {
-    background: linear-gradient(90deg, #d4a13b, #f5cb6c);
-  }
+  .bar-card.ours .fill { background: linear-gradient(90deg, #d4a13b, #ffe08a); }
   .bar-sub { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
 
-  /* Section 03: Interactive 6-Stage Workbench + 4x16 Modules */
-  .workbench {
-    display: grid; grid-template-columns: 340px 1fr; gap: 22px; align-items: stretch;
-  }
+  /* Section 03: Interactive 6-Stage Workbench + 4x16 Topology */
+  .workbench { display: grid; grid-template-columns: 340px 1fr; gap: 22px; align-items: stretch; }
   .stage-list { display: flex; flex-direction: column; gap: 9px; }
   .stage-btn {
-    text-align: left;
-    padding: 13px 16px; border-radius: 13px;
-    background: rgba(255,255,255,0.03);
-    border: 1px solid var(--line);
-    transition: all .2s;
+    text-align: left; padding: 13px 16px; border-radius: 13px;
+    background: rgba(255,255,255,0.03); border: 1px solid var(--line);
+    transition: all .22s ease;
   }
-  .stage-btn:hover { background: rgba(255,255,255,0.07); }
+  .stage-btn:hover { background: rgba(255,255,255,0.075); transform: translateX(3px); }
   .stage-btn.active {
-    background: rgba(212, 161, 59, 0.14);
-    border-color: var(--gold);
+    background: linear-gradient(135deg, rgba(212, 161, 59, 0.18) 0%, rgba(212, 161, 59, 0.06) 100%);
+    border-color: var(--gold-hi);
+    box-shadow: 0 10px 26px rgba(0,0,0,0.24);
   }
-  .stage-btn .top {
-    display: flex; align-items: center; justify-content: space-between;
-    font-family: var(--mono); font-size: 11px; color: var(--muted); margin-bottom: 3px;
-  }
+  .stage-btn .top { display: flex; align-items: center; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-bottom: 3px; }
   .stage-btn.active .top { color: var(--gold-hi); }
   .stage-btn .name { font-size: 14.5px; font-weight: 800; color: #f5f7fb; }
   .stage-btn .mini { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
   .stage-viewer {
-    background: var(--ink-3);
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    padding: 18px;
-    display: flex; flex-direction: column; gap: 16px;
+    background: var(--ink-3); border: 1px solid var(--line); border-radius: 18px;
+    padding: 18px; display: flex; flex-direction: column; gap: 16px;
   }
   .stage-img-wrap {
     position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden;
     background: #06090f; border: 1px solid rgba(255,255,255,0.1);
   }
-  .stage-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
-  .stage-meta {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  .stage-img-wrap img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: opacity .28s ease, transform .4s ease;
   }
+  .stage-img-wrap img.fading { opacity: 0.25; transform: scale(1.02); }
+  .stage-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
   .stage-meta h3 { margin: 0; font-size: 20px; font-weight: 900; }
   .gate-pill {
-    padding: 4px 11px; border-radius: 99px; font-size: 11.5px; font-weight: 800;
-    background: rgba(248, 113, 113, 0.14); border: 1px solid rgba(248, 113, 113, 0.45);
-    color: #fca5a5;
+    padding: 4px 12px; border-radius: 99px; font-size: 11.5px; font-weight: 800;
+    background: rgba(248, 113, 113, 0.14); border: 1px solid rgba(248, 113, 113, 0.45); color: #fca5a5;
   }
-  .gate-pill.auto {
-    background: rgba(79, 134, 255, 0.14); border-color: rgba(79, 134, 255, 0.45); color: #93c5fd;
-  }
+  .gate-pill.auto { background: rgba(82, 139, 255, 0.14); border-color: rgba(82, 139, 255, 0.45); color: #93c5fd; }
   .stage-body { font-size: 14px; color: #cbd5e1; margin: 0; line-height: 1.66; }
-  .stage-checks {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-  }
+  .stage-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .stage-check {
     padding: 10px 13px; border-radius: 10px;
     background: rgba(255,255,255,0.04); border: 1px solid var(--line);
@@ -469,24 +471,25 @@
   }
   .stage-check b { color: var(--emerald); margin-right: 5px; }
 
-  /* 4x16 Interactive Topology */
+  /* 4x16 Topology with Animated Signal Pulse Connectors */
   .topo-wrap {
-    margin-top: 38px;
-    padding: 24px; border-radius: 18px;
-    background: rgba(255,255,255,0.025);
-    border: 1px solid var(--line);
-    user-select: none;
+    margin-top: 38px; padding: 24px; border-radius: 18px;
+    background: rgba(255,255,255,0.025); border: 1px solid var(--line); user-select: none;
   }
-  .topo-head {
-    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px;
-    margin-bottom: 18px;
-  }
+  .topo-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 18px; }
   .topo-head h3 { margin: 0; font-size: 18px; font-weight: 900; }
   .topo-head span { font-size: 12.5px; color: var(--muted); }
-  .topo-layer {
-    display: grid; grid-template-columns: 132px 1fr; gap: 12px; align-items: stretch;
-    margin-bottom: 10px;
+  .topo-layer { display: grid; grid-template-columns: 132px 1fr; gap: 12px; align-items: stretch; }
+  .layer-connector {
+    height: 18px; margin-left: 65px; width: 2px; position: relative; overflow: hidden;
+    background: rgba(212, 161, 59, 0.22);
   }
+  .layer-connector::after {
+    content: ""; position: absolute; left: 0; top: -100%; width: 100%; height: 100%;
+    background: linear-gradient(180deg, transparent, #f6cf71, transparent);
+    animation: flowDown 2s linear infinite;
+  }
+  @keyframes flowDown { from { top: -100%; } to { top: 100%; } }
   .layer-badge {
     border-radius: 10px; padding: 10px 12px;
     display: flex; flex-direction: column; justify-content: center;
@@ -496,49 +499,32 @@
   .layer-badge .n { font-size: 13px; font-weight: 800; margin-top: 2px; }
   .mod-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
   .mod-chip {
-    text-align: left;
-    padding: 10px 12px; border-radius: 10px;
-    background: rgba(255,255,255,0.04);
-    border: 1px solid var(--line);
-    transition: all .18s;
+    text-align: left; padding: 10px 12px; border-radius: 10px;
+    background: rgba(255,255,255,0.04); border: 1px solid var(--line); transition: all .18s;
   }
-  .mod-chip:hover, .mod-chip.active {
-    background: rgba(79, 134, 255, 0.14);
-    border-color: var(--blue);
-  }
-  .mod-chip.gold-mod {
-    background: rgba(212, 161, 59, 0.12);
-    border-color: rgba(212, 161, 59, 0.52);
-  }
-  .mod-chip.gold-mod:hover, .mod-chip.gold-mod.active {
-    background: rgba(212, 161, 59, 0.24);
-    border-color: var(--gold-hi);
-  }
+  .mod-chip:hover, .mod-chip.active { background: rgba(82, 139, 255, 0.16); border-color: var(--blue); transform: translateY(-1px); }
+  .mod-chip.gold-mod { background: rgba(212, 161, 59, 0.13); border-color: rgba(246, 207, 113, 0.55); }
+  .mod-chip.gold-mod:hover, .mod-chip.gold-mod.active { background: rgba(212, 161, 59, 0.25); border-color: var(--gold-hi); }
   .mod-chip .id { font-family: var(--mono); font-size: 10px; color: var(--muted); }
   .mod-chip.gold-mod .id { color: var(--gold-hi); }
   .mod-chip .mn { font-size: 12.8px; font-weight: 700; margin-top: 2px; color: #f8fafc; }
   .topo-detail {
-    margin-top: 14px; padding: 13px 16px; border-radius: 11px;
-    background: rgba(8, 13, 22, 0.85); border: 1px solid rgba(212, 161, 59, 0.32);
+    margin-top: 16px; padding: 13px 16px; border-radius: 11px;
+    background: rgba(7, 11, 19, 0.88); border: 1px solid rgba(212, 161, 59, 0.36);
     font-size: 13.5px; color: #e2e8f0;
   }
   .topo-detail strong { color: var(--gold-hi); }
 
-  /* Section 04: Real Videos + Covers (Paper) */
-  .cases-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; align-items: stretch;
-  }
+  /* Section 04: Real Cases & Cover Wall (Paper) */
+  .cases-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; align-items: stretch; }
   .case-card {
-    background: #ffffff;
-    border: 1px solid var(--line-paper);
-    border-radius: 18px;
-    overflow: hidden;
-    display: flex; flex-direction: column;
-    box-shadow: 0 14px 36px rgba(17, 22, 34, 0.06);
+    background: #ffffff; border: 1px solid var(--line-paper); border-radius: 18px;
+    overflow: hidden; display: flex; flex-direction: column;
+    box-shadow: 0 14px 36px rgba(16, 21, 33, 0.06);
+    transition: transform .25s ease, box-shadow .25s ease;
   }
-  .media-box {
-    position: relative; background: #0a0f18; overflow: hidden;
-  }
+  .case-card:hover { transform: translateY(-4px); box-shadow: 0 22px 48px rgba(16, 21, 33, 0.11); }
+  .media-box { position: relative; background: #0a0f18; overflow: hidden; }
   .media-box video { width: 100%; height: 100%; object-fit: cover; }
   .media-box.r16x9 { aspect-ratio: 16 / 9; }
   .media-box.r9x16 {
@@ -546,98 +532,65 @@
     display: flex; align-items: center; justify-content: center;
     background: radial-gradient(circle at 50% 50%, #1c1630 0%, #090d16 78%);
   }
-  .media-box.r9x16 video {
-    height: 100%; width: auto; max-width: 100%;
-    object-fit: contain; border-radius: 6px;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
-  }
-  .media-controls {
-    position: absolute; right: 10px; bottom: 10px;
-    display: flex; gap: 6px;
-  }
+  .media-box.r9x16 video { height: 100%; width: auto; max-width: 100%; object-fit: contain; border-radius: 6px; box-shadow: 0 10px 26px rgba(0,0,0,0.55); }
+  .media-controls { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; }
   .mc-btn {
     padding: 5px 10px; border-radius: 99px;
-    background: rgba(8, 13, 22, 0.78);
-    border: 1px solid rgba(255,255,255,0.22);
-    color: #fff; font-size: 11px; font-weight: 700;
-    backdrop-filter: blur(8px);
+    background: rgba(7, 11, 19, 0.8); border: 1px solid rgba(255,255,255,0.22);
+    color: #fff; font-size: 11px; font-weight: 700; backdrop-filter: blur(8px);
+    transition: all .18s;
   }
-  .mc-btn:hover { background: var(--gold); color: #080d16; border-color: var(--gold); }
+  .mc-btn:hover { background: var(--gold); color: #070b13; border-color: var(--gold); }
   .case-info { padding: 16px 18px 18px; flex: 1; display: flex; flex-direction: column; }
   .case-tag {
-    display: inline-block; width: fit-content;
-    font-size: 11px; font-weight: 800; padding: 2px 9px; border-radius: 99px;
-    background: #0f172a; color: var(--gold-hi); margin-bottom: 8px;
+    display: inline-block; width: fit-content; font-size: 11px; font-weight: 800;
+    padding: 2px 9px; border-radius: 99px; background: #0f172a; color: var(--gold-hi); margin-bottom: 8px;
   }
   .case-info h3 { margin: 0 0 6px; font-size: 16.5px; font-weight: 900; color: var(--dark-text); }
   .case-info p { margin: 0; font-size: 13px; color: var(--dark-muted); line-height: 1.55; }
 
-  .covers-wall-head {
-    margin: 42px 0 16px;
-    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px;
-  }
+  .covers-wall-head { margin: 44px 0 16px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
   .covers-wall-head h3 { margin: 0; font-size: 21px; font-weight: 900; color: var(--dark-text); }
   .covers-wall-head span { font-size: 13px; color: var(--dark-muted); }
-  .covers-row {
-    display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;
-  }
+  .covers-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
   .cover-item {
-    border-radius: 12px; overflow: hidden;
-    border: 1px solid var(--line-paper);
-    background: #0e131d;
-    box-shadow: 0 10px 26px rgba(17, 22, 34, 0.08);
-    cursor: zoom-in;
-    transition: transform .2s;
+    border-radius: 13px; overflow: hidden; border: 1px solid var(--line-paper);
+    background: #0e131d; box-shadow: 0 10px 26px rgba(16, 21, 33, 0.08);
+    cursor: zoom-in; transition: transform .24s cubic-bezier(.22,1,.36,1), box-shadow .24s;
   }
-  .cover-item:hover { transform: translateY(-4px); }
+  .cover-item:hover { transform: translateY(-6px) scale(1.015); box-shadow: 0 20px 42px rgba(16, 21, 33, 0.16); }
   .cover-item img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
 
   /* Section 05: Prerequisites & 7 Death Gates */
-  .prereq-grid {
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 48px;
-  }
+  .prereq-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 46px; }
   .prereq-card {
     padding: 22px 24px; border-radius: 16px;
-    background: rgba(255,255,255,0.035);
-    border: 1px solid var(--line);
+    background: rgba(255,255,255,0.035); border: 1px solid var(--line);
+    transition: border-color .22s, transform .22s;
   }
+  .prereq-card:hover { border-color: rgba(246,207,113,0.4); transform: translateY(-2px); }
   .prereq-num {
     display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 700;
-    padding: 2px 8px; border-radius: 6px;
-    background: var(--gold); color: #090d14; margin-bottom: 10px;
+    padding: 2px 8px; border-radius: 6px; background: var(--gold); color: #090d14; margin-bottom: 10px;
   }
   .prereq-card h3 { margin: 0 0 8px; font-size: 17px; font-weight: 900; }
   .prereq-card p { margin: 0; font-size: 13.8px; color: #c7d2e2; line-height: 1.64; }
 
   .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
   .filter-btn {
-    padding: 7px 14px; border-radius: 99px; font-size: 12.5px; font-weight: 700;
-    background: rgba(255,255,255,0.05); border: 1px solid var(--line); color: var(--muted);
-    transition: all .18s;
+    padding: 7px 15px; border-radius: 99px; font-size: 12.5px; font-weight: 700;
+    background: rgba(255,255,255,0.05); border: 1px solid var(--line); color: var(--muted); transition: all .18s;
   }
-  .filter-btn.active {
-    background: var(--gold); border-color: var(--gold); color: #090d14;
-  }
-  .gates-grid {
-    display: grid; grid-template-columns: 1fr; gap: 12px;
-    user-select: none;
-  }
-  .gate-item {
-    border-radius: 14px; overflow: hidden;
-    border: 1px solid var(--line); background: var(--ink-3);
-  }
+  .filter-btn.active { background: var(--gold); border-color: var(--gold); color: #090d14; }
+  .gates-grid { display: grid; grid-template-columns: 1fr; gap: 12px; user-select: none; }
+  .gate-item { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--ink-3); }
   .gate-item.hidden { display: none; }
   .gate-head {
-    padding: 12px 18px;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
     background: rgba(255,255,255,0.03); border-bottom: 1px solid var(--line);
   }
   .gate-head-l { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .gate-code {
-    font-family: var(--mono); font-size: 11px; font-weight: 800;
-    padding: 2px 8px; border-radius: 5px;
-    background: #b91c1c; color: #fff;
-  }
+  .gate-code { font-family: var(--mono); font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 5px; background: #b91c1c; color: #fff; }
   .gate-name { font-size: 15px; font-weight: 800; }
   .gate-risk { font-size: 12px; font-weight: 700; color: #fca5a5; white-space: nowrap; }
   .gate-cols { display: grid; grid-template-columns: 1fr 1.12fr; }
@@ -647,86 +600,184 @@
   .gate-c.fail .lbl { color: #f87171; }
   .gate-c.pass .lbl { color: var(--emerald); }
 
-  /* Time Audit Table */
-  .audit-table-wrap {
-    margin-top: 30px; border-radius: 16px; overflow-x: auto;
-    border: 1px solid var(--line); background: rgba(255,255,255,0.02);
-  }
+  .audit-table-wrap { margin-top: 30px; border-radius: 16px; overflow-x: auto; border: 1px solid var(--line); background: rgba(255,255,255,0.02); }
   .audit-table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 560px; }
-  .audit-table th {
-    text-align: left; padding: 13px 16px;
-    background: rgba(255,255,255,0.05); color: var(--gold-hi);
-    font-weight: 800; border-bottom: 1px solid var(--line);
-  }
-  .audit-table td {
-    padding: 11px 16px; border-bottom: 1px solid var(--line); color: #cbd5e1;
-  }
-  .audit-table tr.total td {
-    background: rgba(212, 161, 59, 0.12); color: #fff; font-weight: 900; border-bottom: 0;
-  }
+  .audit-table th { text-align: left; padding: 13px 16px; background: rgba(255,255,255,0.05); color: var(--gold-hi); font-weight: 800; border-bottom: 1px solid var(--line); }
+  .audit-table td { padding: 11px 16px; border-bottom: 1px solid var(--line); color: #cbd5e1; }
+  .audit-table tr.total td { background: rgba(212, 161, 59, 0.12); color: #fff; font-weight: 900; border-bottom: 0; }
 
-  /* Section 06: 3 Pathways & CTA Finale */
-  .paths-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 32px;
+  /* Section 06: Flagship 3-Tier Pricing + Rotating Conic Gold Border + ROI Simulator + Direct WeChat QR */
+  .pricing-grid {
+    display: grid; grid-template-columns: 1fr 1.14fr 1fr; gap: 20px; align-items: stretch;
+    margin-bottom: 26px;
   }
-  .path-card {
-    padding: 24px 22px; border-radius: 18px;
-    background: rgba(255,255,255,0.035);
+  .tier-card {
+    border-radius: 22px; padding: 28px 24px 24px;
+    background: linear-gradient(180deg, rgba(22, 30, 48, 0.94) 0%, rgba(12, 17, 29, 0.98) 100%);
     border: 1px solid var(--line);
     display: flex; flex-direction: column;
+    transition: transform .25s ease, border-color .25s ease;
   }
-  .path-card.featured {
-    background: linear-gradient(160deg, rgba(212, 161, 59, 0.15) 0%, rgba(19, 28, 46, 0.96) 65%);
-    border: 2px solid var(--gold);
-    box-shadow: 0 20px 50px rgba(0,0,0,0.38);
-  }
-  .path-eyebrow { font-family: var(--mono); font-size: 11px; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
-  .path-card.featured .path-eyebrow { color: var(--gold-hi); }
-  .path-card h3 { margin: 0 0 10px; font-size: 19px; font-weight: 900; }
-  .path-card p { margin: 0 0 14px; font-size: 13.8px; color: #c7d2e2; line-height: 1.62; }
-  .path-fit {
-    margin-top: auto; padding-top: 12px; border-top: 1px dashed var(--line);
-    font-size: 12.5px; font-weight: 700; color: var(--gold-hi);
-  }
+  .tier-card:hover { transform: translateY(-4px); border-color: rgba(255,255,255,0.24); }
 
-  .cta-panel {
-    padding: 36px 32px; border-radius: 22px;
-    background: linear-gradient(135deg, #131c2e 0%, #0d1320 100%);
-    border: 1.5px solid rgba(212, 161, 59, 0.5);
+  /* Animated Conic Gold Rim Light on L2 Featured Card */
+  .tier-featured-wrap {
+    position: relative; border-radius: 24px; padding: 2px;
+    background: conic-gradient(from var(--border-angle), #d4a13b 0%, #fff0b8 18%, #263148 40%, #263148 62%, #d4a13b 82%, #f6cf71 100%);
+    animation: spinBorder 6.5s linear infinite;
+    box-shadow: 0 26px 70px rgba(212, 161, 59, 0.16), 0 20px 50px rgba(0,0,0,0.45);
+  }
+  @keyframes spinBorder { to { --border-angle: 360deg; } }
+  .tier-featured-wrap .tier-card {
+    height: 100%; border: 0; border-radius: 22px;
+    background: linear-gradient(160deg, #251d0e 0%, #131a2c 48%, #0e1422 100%);
+  }
+  .tier-featured-wrap .tier-card:hover { transform: none; }
+  .tier-ribbon {
+    display: inline-block; width: fit-content;
+    padding: 4px 12px; border-radius: 99px;
+    background: linear-gradient(135deg, #d4a13b, #f6cf71);
+    color: #080c14; font-size: 11.5px; font-weight: 900;
+    margin-bottom: 12px; letter-spacing: 0.3px;
+  }
+  .tier-code { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 1px; color: var(--muted); margin-bottom: 4px; }
+  .tier-featured-wrap .tier-code { color: var(--gold-hi); }
+  .tier-card h3 { margin: 0 0 14px; font-size: 20px; font-weight: 900; line-height: 1.28; }
+  .price-row { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+  .price-val { font-size: 38px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; color: #ffffff; }
+  .tier-featured-wrap .price-val { color: var(--gold-hi); font-size: 42px; }
+  .price-orig { font-size: 13.5px; color: var(--muted); }
+  .price-orig s { color: #718096; margin-left: 4px; }
+  .price-sub {
+    font-size: 12px; color: #cbd5e1; padding-bottom: 16px; margin-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .tier-feats { list-style: none; margin: 0 0 18px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .tier-feats li {
+    position: relative; padding-left: 22px; font-size: 13.5px; line-height: 1.54; color: #d6dfed;
+  }
+  .tier-feats li::before {
+    content: "✓"; position: absolute; left: 0; top: 0; color: var(--emerald); font-weight: 900;
+  }
+  .tier-featured-wrap .tier-feats li::before { color: var(--gold-hi); }
+  .tier-feats li strong { color: #ffffff; }
+  .comm-box {
+    margin: 2px 0 18px; padding: 12px 14px; border-radius: 12px;
+    background: rgba(212, 161, 59, 0.14); border: 1px solid rgba(246, 207, 113, 0.45);
+    font-size: 12.6px; line-height: 1.52; color: #f8fafc;
+  }
+  .comm-box strong { color: var(--gold-hi); }
+  .tier-foot-note {
+    margin-top: auto; padding-top: 12px; margin-bottom: 14px;
+    border-top: 1px dashed var(--line); font-size: 12px; color: var(--muted);
+  }
+  .tier-btn { width: 100%; }
+
+  /* Interactive Commission Simulator */
+  .calc-panel {
+    padding: 24px 26px; border-radius: 20px;
+    background: linear-gradient(135deg, rgba(19, 28, 46, 0.92) 0%, rgba(11, 16, 28, 0.96) 100%);
+    border: 1px solid rgba(246, 207, 113, 0.34);
+    margin-bottom: 28px;
+    display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 28px; align-items: center;
+  }
+  .calc-head { margin: 0 0 6px; font-size: 17px; font-weight: 900; color: var(--gold-hi); }
+  .calc-sub { margin: 0 0 18px; font-size: 13px; color: var(--muted); }
+  .slider-row { margin-bottom: 14px; }
+  .slider-row:last-child { margin-bottom: 0; }
+  .slider-lbl {
+    display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: #e2e8f0;
+  }
+  .slider-lbl b { color: var(--gold-hi); font-variant-numeric: tabular-nums; }
+  input[type="range"] {
+    width: 100%; accent-color: #d4a13b; height: 6px; border-radius: 99px; cursor: pointer;
+    outline: none;
+  }
+  input[type="range"]:focus-visible {
+    box-shadow: 0 0 0 3px rgba(246, 207, 113, 0.25);
+  }
+  .calc-result {
+    padding: 20px 22px; border-radius: 16px;
+    background: rgba(7, 11, 19, 0.78); border: 1px solid rgba(246, 207, 113, 0.38);
     text-align: center;
+  }
+  .calc-result .k { font-size: 12px; color: var(--muted); font-weight: 700; }
+  .calc-result .big {
+    font-size: 40px; font-weight: 900; color: var(--gold-hi); line-height: 1.15;
+    margin: 6px 0; font-variant-numeric: tabular-nums;
+  }
+  .calc-roi {
+    display: inline-block; padding: 4px 12px; border-radius: 99px;
+    background: rgba(52, 211, 153, 0.14); border: 1px solid rgba(52, 211, 153, 0.4);
+    color: var(--emerald); font-size: 12px; font-weight: 700;
+  }
+  .calc-fine { margin-top: 10px; font-size: 11px; color: #7f8ea3; line-height: 1.45; }
+
+  /* Bottom Direct WeChat QR Contact Panel */
+  .qr-cta-panel {
+    padding: 32px 34px; border-radius: 22px;
+    background: linear-gradient(135deg, #131c2e 0%, #0b101c 100%);
+    border: 1.5px solid rgba(246, 207, 113, 0.48);
+    display: grid; grid-template-columns: 220px 1fr; gap: 32px; align-items: center;
     box-shadow: var(--shadow);
   }
-  .cta-panel h3 { margin: 0 0 10px; font-size: clamp(22px, 3vw, 30px); font-weight: 900; color: var(--gold-hi); }
-  .cta-panel p { margin: 0 auto 22px; font-size: 14.5px; color: #cbd5e1; max-width: 620px; line-height: 1.66; }
+  .qr-frame {
+    background: #ffffff; border-radius: 16px; padding: 10px;
+    border: 2px solid rgba(246, 207, 113, 0.65);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+  }
+  .qr-frame img { width: 100%; border-radius: 10px; }
+  .qr-cta-copy h3 { margin: 0 0 10px; font-size: clamp(21px, 2.6vw, 28px); font-weight: 900; color: var(--gold-hi); }
+  .qr-cta-copy p { margin: 0 0 16px; font-size: 14.5px; color: #cbd5e1; line-height: 1.66; }
   .copy-preview {
-    display: inline-block;
-    padding: 10px 18px; border-radius: 10px;
-    background: rgba(0,0,0,0.38); border: 1px solid var(--line);
-    font-family: var(--mono); font-size: 13px; color: #f8fafc;
-    margin-bottom: 18px; max-width: 100%; overflow-wrap: anywhere;
+    display: inline-block; padding: 10px 16px; border-radius: 10px;
+    background: rgba(0,0,0,0.42); border: 1px solid var(--line);
+    font-family: var(--mono); font-size: 12.8px; color: #f8fafc;
+    margin-bottom: 14px; max-width: 100%; overflow-wrap: anywhere;
   }
+  .boundary-strip {
+    margin-top: 22px; padding: 14px 18px; border-radius: 12px;
+    background: rgba(255,255,255,0.03); border: 1px solid var(--line);
+    font-size: 12.5px; color: var(--muted); line-height: 1.6;
+  }
+  .boundary-strip strong { color: #e2e8f0; }
+
   .site-footer {
-    border-top: 1px solid var(--line);
-    background: #060a12;
-    padding: 28px 0 34px;
-    font-size: 12.5px; color: var(--muted); line-height: 1.65;
+    border-top: 1px solid var(--line); background: #05080f;
+    padding: 28px 0 36px; font-size: 12.5px; color: var(--muted); line-height: 1.68;
   }
+
+  /* Floating Quick WeChat Button */
+  .float-qr-btn {
+    position: fixed; right: 20px; bottom: 22px; z-index: 80;
+    padding: 11px 18px; border-radius: 99px;
+    background: linear-gradient(135deg, #d4a13b 0%, #f6cf71 100%);
+    color: #070b13; font-weight: 900; font-size: 13px;
+    box-shadow: 0 14px 34px rgba(0,0,0,0.48), 0 0 0 1px rgba(255,255,255,0.2);
+    display: inline-flex; align-items: center; gap: 8px;
+    opacity: 0; transform: translateY(14px); pointer-events: none;
+    transition: opacity .26s ease, transform .26s ease;
+  }
+  .float-qr-btn.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .float-qr-btn:hover { transform: translateY(-2px); }
 
   /* Modal & Toast */
   .modal-backdrop {
     position: fixed; inset: 0; z-index: 120;
-    background: rgba(4, 7, 13, 0.86);
-    backdrop-filter: blur(10px);
-    display: none; align-items: center; justify-content: center; padding: 20px;
+    background: rgba(4, 7, 13, 0.86); backdrop-filter: blur(12px);
+    display: none; align-items: center; justify-content: center; padding: 18px;
   }
   .modal-backdrop.open { display: flex; }
   .modal-box {
     max-width: 920px; max-height: 92vh; width: 100%;
-    background: #101725; border: 1px solid rgba(255,255,255,0.18);
-    border-radius: 18px; padding: 18px; position: relative;
+    background: #0f1624; border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 20px; padding: 18px; position: relative;
     overflow: auto; box-shadow: var(--shadow);
   }
-  .modal-box.narrow { max-width: 480px; padding: 28px 26px; text-align: center; }
+  .modal-box.qr-modal {
+    max-width: 440px; padding: 26px 24px 24px; text-align: center;
+    border-color: rgba(246, 207, 113, 0.45);
+  }
   .modal-close {
     position: absolute; right: 14px; top: 12px;
     width: 34px; height: 34px; border-radius: 50%;
@@ -734,44 +785,58 @@
     display: flex; align-items: center; justify-content: center;
   }
   .modal-close:hover { background: var(--gold); color: #090d14; }
-  .modal-media img, .modal-media video {
-    margin: 0 auto; max-height: 76vh; border-radius: 12px; width: auto; max-width: 100%;
+  .modal-media img, .modal-media video { margin: 0 auto; max-height: 76vh; border-radius: 12px; width: auto; max-width: 100%; }
+  .qr-modal-img {
+    width: 248px; margin: 14px auto 12px; padding: 10px;
+    background: #ffffff; border-radius: 16px;
+    border: 2px solid rgba(246, 207, 113, 0.72);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
   }
+  .qr-modal-img img { width: 100%; border-radius: 8px; }
   .toast {
-    position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%) translateY(18px);
-    background: var(--gold); color: #090d14; font-weight: 900; font-size: 13.5px;
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(18px);
+    background: var(--gold-hi); color: #080c14; font-weight: 900; font-size: 13.5px;
     padding: 10px 22px; border-radius: 99px;
-    box-shadow: 0 14px 36px rgba(0,0,0,0.45);
+    box-shadow: 0 14px 36px rgba(0,0,0,0.48);
     opacity: 0; pointer-events: none; transition: all .24s ease; z-index: 150;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
   /* Responsive */
-  @media (max-width: 980px) {
-    .hero-layout, .founder-card, .cmp-layout, .workbench, .cases-grid, .paths-grid { grid-template-columns: 1fr; }
-    .founder-side { border-right: 0; border-bottom: 1px solid rgba(212, 161, 59, 0.25); }
+  @media (max-width: 1024px) {
+    .hero-layout, .founder-card, .cmp-layout, .workbench, .cases-grid, .pricing-grid, .calc-panel, .qr-cta-panel { grid-template-columns: 1fr; }
+    .founder-side { border-right: 0; border-bottom: 1px solid rgba(212, 161, 59, 0.28); }
     .founder-photo { max-width: 300px; margin: 0 auto; width: 100%; }
     .covers-row { grid-template-columns: repeat(3, 1fr); }
     .nav-links { display: none; }
     .phone-proof { max-width: 320px; margin: 0 auto; }
+    .qr-frame { max-width: 220px; margin: 0 auto; }
+    .qr-cta-copy { text-align: center; }
     .media-box.r9x16 { max-width: 100%; aspect-ratio: 9 / 16; max-height: 420px; }
   }
   @media (max-width: 680px) {
     .container { width: calc(100% - 28px); }
-    .section { padding: 54px 0; }
-    .hero { padding: 36px 0 46px; }
+    .section { padding: 56px 0; }
+    .hero { padding: 38px 0 48px; }
     .hero-kpis, .prereq-grid, .gate-cols, .stage-checks { grid-template-columns: 1fr; }
     .console-tabs { grid-template-columns: repeat(2, 1fr); }
     .topo-layer { grid-template-columns: 1fr; }
+    .layer-connector { margin-left: 16px; }
     .covers-row { grid-template-columns: repeat(2, 1fr); }
     .gate-c.fail { border-right: 0; border-bottom: 1px solid var(--line); }
     .founder-side { padding: 18px; }
     .founder-story { padding: 24px 20px; gap: 18px; }
-    .cta-panel { padding: 26px 18px; }
+    .qr-cta-panel { padding: 24px 18px; }
+    .calc-panel { padding: 20px 18px; }
+    .float-qr-btn { right: 14px; bottom: 16px; padding: 10px 15px; font-size: 12.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   }
 </style>
 </head>
 <body>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
   <!-- Header -->
   <header class="site-header">
@@ -783,55 +848,60 @@
         <a href="#workflow">6 阶段工作台</a>
         <a href="#cases">真实成片</a>
         <a href="#gates">7 道死关</a>
+        <a href="#pricing">价格与权益</a>
       </nav>
-      <button class="nav-cta" type="button" data-open-cta>获取协助方案</button>
+      <button class="nav-cta" type="button" data-open-qr="跑通｜咨询协助方案｜电脑系统：Mac / Win">微信扫码 · 获取协助方案</button>
     </div>
   </header>
 
   <!-- Hero -->
   <section class="hero" id="top">
-    <div class="hero-grid-bg"></div>
+    <canvas id="heroCanvas" aria-hidden="true"></canvas>
+    <div class="hero-grid-bg" aria-hidden="true"></div>
     <div class="container hero-layout">
       <div>
-        <div class="eyebrow"><span class="pulse-dot"></span>AI 全自动制片系统 · 公开架构展示页 V2.0</div>
+        <div class="eyebrow"><span class="pulse-dot"></span>AI 全自动制片系统 · 公开架构与方案页 V3.0</div>
         <h1>一个人，一台电脑<br>跑通海内外 <span class="gold">9 平台</span><br>全自动制片厂</h1>
         <p class="hero-lead">每天早上 8 点手机选完选题，剩下的去 AI 味写稿、真声克隆、高光数字人、3D 动效渲染、三尺寸封面锁轨到海内外 9 平台草稿箱，全部由家里电脑在后台自动跑完。</p>
         <div class="hero-actions">
-          <a class="btn-primary" href="#founder">先看自我介绍</a>
-          <a class="btn-secondary" href="#cases">看真实 3D 成片案例</a>
+          <a class="btn-primary" href="#pricing">查看三档方案与报价</a>
+          <a class="btn-secondary" href="#founder">先看自我介绍</a>
         </div>
         <div class="hero-kpis">
-          <div class="hero-kpi"><div class="v">4 层 16 模块</div><div class="k">工业级串联架构</div></div>
-          <div class="hero-kpi"><div class="v">6 阶段流水线</div><div class="k">断点续跑零覆写</div></div>
-          <div class="hero-kpi"><div class="v">2 道人工闸门</div><div class="k">控费保号零盲发</div></div>
-          <div class="hero-kpi"><div class="v">海内外 9 平台</div><div class="k">国内 4 + 海外 5</div></div>
+          <div class="hero-kpi spot"><div class="v">4 层 16 模块</div><div class="k">工业级串联架构</div></div>
+          <div class="hero-kpi spot"><div class="v">6 阶段流水线</div><div class="k">断点续跑零覆写</div></div>
+          <div class="hero-kpi spot"><div class="v">2 道人工闸门</div><div class="k">控费保号零盲发</div></div>
+          <div class="hero-kpi spot"><div class="v">海内外 9 平台</div><div class="k">国内 4 + 海外 5</div></div>
         </div>
       </div>
 
-      <!-- Interactive Hardware Studio Console -->
-      <div class="console-shell" aria-label="AUTO PRODUCER 实时架构控制台">
-        <div class="console-top">
-          <span class="console-title">
-            <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
-            AUTO PRODUCER · V2.0
-          </span>
-          <span class="status-chip"><span class="pulse-dot"></span>DRAFT ONLY · 零盲发</span>
-        </div>
-        <div class="console-screen" id="heroScreen">
-          <img src="assets/stage_01_radar.jpg" alt="早 8 点手机选题雷达" class="active">
-          <img src="assets/stage_03_avatar.jpg" alt="三段高光数字人与工作台">
-          <img src="assets/stage_05_cover.jpg" alt="三尺寸封面游标卡尺锁轨">
-          <img src="assets/stage_rack.jpg" alt="9 平台浏览器草稿箱机架">
-          <div class="console-cap">
-            <span id="heroCapTitle">01 · 早 8:00 手机收到 3 个去重选题，刷牙选完即开工</span>
-            <span style="color:#f5cb6c;font-family:var(--mono);font-size:11px;" id="heroCapTag">STAGE 01</span>
+      <!-- 3D Tilt Interactive Hardware Studio Console -->
+      <div class="console-perspective">
+        <div class="console-shell" id="heroConsole" aria-label="AUTO PRODUCER 实时架构控制台">
+          <div class="console-glare" id="consoleGlare"></div>
+          <div class="console-top">
+            <span class="console-title">
+              <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
+              AUTO PRODUCER · V3.0
+            </span>
+            <span class="status-chip"><span class="pulse-dot"></span>DRAFT ONLY · 零盲发</span>
           </div>
-        </div>
-        <div class="console-tabs" role="tablist">
-          <button class="console-tab active" type="button" data-hero-tab="0">01 选题雷达</button>
-          <button class="console-tab" type="button" data-hero-tab="1">02 真人高光</button>
-          <button class="console-tab" type="button" data-hero-tab="2">03 三封面锁轨</button>
-          <button class="console-tab" type="button" data-hero-tab="3">04 九槽草稿</button>
+          <div class="console-screen" id="heroScreen">
+            <img src="assets/stage_01_radar.jpg" alt="早 8 点手机选题雷达" class="active">
+            <img src="assets/stage_03_avatar.jpg" alt="三段高光数字人与工作台">
+            <img src="assets/stage_05_cover.jpg" alt="三尺寸封面游标卡尺锁轨">
+            <img src="assets/stage_rack.jpg" alt="9 平台浏览器草稿箱机架">
+            <div class="console-cap">
+              <span id="heroCapTitle">01 · 早 8:00 手机收到 3 个去重选题，刷牙选完即开工</span>
+              <span style="color:#f6cf71;font-family:var(--mono);font-size:11px;" id="heroCapTag">STAGE 01</span>
+            </div>
+          </div>
+          <div class="console-tabs" role="tablist">
+            <button class="console-tab active" type="button" data-hero-tab="0">01 选题雷达</button>
+            <button class="console-tab" type="button" data-hero-tab="1">02 真人高光</button>
+            <button class="console-tab" type="button" data-hero-tab="2">03 三封面锁轨</button>
+            <button class="console-tab" type="button" data-hero-tab="3">04 九槽草稿</button>
+          </div>
         </div>
       </div>
     </div>
@@ -906,47 +976,47 @@
         <p class="sec-desc">我原本也想直接花钱省事，实测询价后才决定自己死磕两三周。点击左侧去敏截图可放大查看完整报价原话。</p>
       </div>
 
-      <div class="cmp-layout reveal">
+      <div class="cmp-layout reveal" id="benchmarkBars">
         <div class="phone-proof" data-lightbox-img="assets/quote_proof_clean.jpg" data-lightbox-cap="本人 11 月真实市场询价截图（仅做头像与名称去敏，未改动任何报价文字）">
           <img src="assets/quote_proof_clean.jpg" alt="真实市场询价记录（已去敏）">
           <div class="phone-proof-cap">点击放大 · 真实询价去敏截图</div>
         </div>
 
         <div class="bar-group">
-          <div class="bar-card">
+          <div class="bar-card spot">
             <div class="bar-head">
               <span class="lbl">同行全自动工作流打包报价</span>
-              <span class="val">¥13,999</span>
+              <span class="val" data-count="13999" data-prefix="¥">¥13,999</span>
             </div>
-            <div class="track"><div class="fill" style="width:70%;"></div></div>
+            <div class="track"><div class="fill" data-bar-w="70"></div></div>
             <div class="bar-sub">仅含基础搭建与组件库更新，不包含个人 0→1 起号与多品类文案经验。</div>
           </div>
 
-          <div class="bar-card">
+          <div class="bar-card spot">
             <div class="bar-head">
               <span class="lbl">同行含 1v1 运营陪跑报价</span>
-              <span class="val">¥20,000+</span>
+              <span class="val" data-count="20000" data-prefix="¥" data-suffix="+">¥20,000+</span>
             </div>
-            <div class="track"><div class="fill" style="width:100%;"></div></div>
+            <div class="track"><div class="fill" data-bar-w="100"></div></div>
             <div class="bar-sub">对白天还要上班、只想利用碎片时间做账号的普通创作者门槛极高。</div>
           </div>
 
-          <div class="bar-card">
+          <div class="bar-card spot">
             <div class="bar-head">
               <span class="lbl">同行单条视频生成成本</span>
               <span class="val">¥15–20 / 条</span>
             </div>
-            <div class="track"><div class="fill" style="width:82%;"></div></div>
+            <div class="track"><div class="fill" data-bar-w="82"></div></div>
             <div class="bar-sub">如果按每天 2 条多平台分发计算，长期算下来是一笔不小的持续支出。</div>
           </div>
 
-          <div class="bar-card ours">
+          <div class="bar-card ours spot">
             <div class="bar-head">
-              <span class="lbl">马修哥自研体系单条算力成本</span>
-              <span class="val">约 ¥5–8 / 条</span>
+              <span class="lbl">马修哥自研体系（单条算力成本）</span>
+              <span class="val">¥999 起 · 单条 ¥5–8</span>
             </div>
-            <div class="track"><div class="fill" style="width:32%;"></div></div>
-            <div class="bar-sub">仅精选 3 段高光数字人出镜 + 本地硬件加速 3D 渲染；具体协助方案可点击底部按钮私信「跑通」了解。</div>
+            <div class="track"><div class="fill" data-bar-w="28"></div></div>
+            <div class="bar-sub">自部署资产包 ¥999、1v1 跑通+变现私域圈 ¥2,999、企业定制 ¥5,999；仅精选 3 段高光数字人 + 本地硬件渲染。</div>
           </div>
         </div>
       </div>
@@ -959,12 +1029,12 @@
       <div class="reveal">
         <span class="sec-eyebrow">03 · INTERACTIVE WORKBENCH</span>
         <h2 class="sec-title">从 1 个想法到 9 平台草稿箱：<br>点击切换查看 6 大工业阶段</h2>
-        <p class="sec-desc">这里只公开系统骨架、协作职责与验收红线，不含任何可直接复制的源文件、提示词模板或校准参数。</p>
+        <p class="sec-desc">这里公开完整系统骨架、协作职责与验收红线，不含任何可直接复制的规范源文件、提示词模板或校准参数。</p>
       </div>
 
       <div class="workbench reveal">
         <div class="stage-list" id="stageList" role="tablist"></div>
-        <div class="stage-viewer" aria-live="polite">
+        <div class="stage-viewer spot" aria-live="polite">
           <div class="stage-img-wrap">
             <img id="stageImg" src="assets/stage_01_radar.jpg" alt="阶段预览图">
           </div>
@@ -997,7 +1067,7 @@
       <div class="reveal">
         <span class="sec-eyebrow">04 · REAL OUTPUT PROOF</span>
         <h2 class="sec-title">你看到的不是概念图，<br>是自家电脑跑出来的真成片</h2>
-        <p class="sec-desc">全部为本人工作区实机渲染输出（网页预览已静音压缩至 3.5MB 总包，手机打开秒加载）。点击右下角可放大全屏播放。</p>
+        <p class="sec-desc">全部为本人工作区实机渲染输出（网页预览已轻量静音压缩，手机打开秒加载）。点击右下角可放大全屏播放。</p>
       </div>
 
       <div class="cases-grid reveal">
@@ -1071,22 +1141,22 @@
       </div>
 
       <div class="prereq-grid reveal">
-        <div class="prereq-card">
+        <div class="prereq-card spot">
           <span class="prereq-num">THRESHOLD 01</span>
           <h3>双 AI 引擎协同（强烈建议双持）</h3>
           <p><strong>Google Antigravity（谷歌反重力）</strong>里独立创建专属「制片助理 Bot」当大总管统筹调度；<strong>Codex</strong> 当重型代码与 3D 动效执行引擎。单持也能跑简版，但稳定性与视觉上限差一截。</p>
         </div>
-        <div class="prereq-card">
+        <div class="prereq-card spot">
           <span class="prereq-num">THRESHOLD 02</span>
           <h3>高纯净度美区独立网络环境</h3>
           <p>Google 系工具及海外模型对 IP 纯净度与环境一致性风控极严，普通多人共享线路极易授权掉落或触发异常。开工前先备妥稳固合规的美区独立网络环境。</p>
         </div>
-        <div class="prereq-card">
+        <div class="prereq-card spot">
           <span class="prereq-num">THRESHOLD 03</span>
           <h3>Nomibox + Happy Wan + CLI 直连</h3>
           <p>声音克隆、<strong>Happy Wan</strong> 数字人与封面生成统一收口 <strong>Nomibox</strong>。核心分水岭是把 <strong>Nomibox CLI 授权配置进反重力制片 Bot</strong>，由总管用命令行自动化编排调用与恢复。</p>
         </div>
-        <div class="prereq-card">
+        <div class="prereq-card spot">
           <span class="prereq-num">THRESHOLD 04</span>
           <h3>常驻本地主机 + 双人工闸门</h3>
           <p>家里一台 16G/24G+ 内存常驻 Mac 或主机承担后台渲染与草稿填表；底层锁死「<strong>闸门 1 过稿前零消费</strong> + <strong>闸门 2 只存草稿绝不自动盲发</strong>」。</p>
@@ -1175,41 +1245,126 @@
     </div>
   </section>
 
-  <!-- Section 06: 3 Pathways & CTA -->
-  <section class="section section-dark-alt" id="paths">
+  <!-- Section 06: Flagship 3-Tier Pricing + Commission Simulator + Direct WeChat QR -->
+  <section class="section section-dark-alt" id="pricing">
     <div class="container">
       <div class="reveal">
-        <span class="sec-eyebrow">06 · NEXT STEPS</span>
-        <h2 class="sec-title">3 条适合不同人的推进路径</h2>
-        <p class="sec-desc">本公开展示页不放置任何报价和商品链接。先看清自己的时间成本与动手基础，再决定是否需要协助。</p>
+        <span class="sec-eyebrow">06 · PRICING &amp; PRIVATE CIRCLE · 价格与权益</span>
+        <h2 class="sec-title">透明三档协助方案（先看清再加微信）</h2>
+        <p class="sec-desc">明码标价、边界清楚。如果你时间充裕且懂开发，照着上面的公开架构自己研究完全免费；如果想直接省掉 60–90 小时踩坑、装进 7 年起号 Skill 并进核心变现圈，按需求选对应档位扫码沟通即可。</p>
       </div>
 
-      <div class="paths-grid reveal">
-        <div class="path-card">
-          <div class="path-eyebrow">PATH 01 · DIY</div>
-          <h3>技术极客自研路线</h3>
-          <p>如果你熟悉命令行、前端/3D 渲染与自动化脚本，且业余时间充裕，完全可以顺着本页 4 层 16 模块拓扑与 7 道验收红线，花两三周自己逐关攻克。</p>
-          <div class="path-fit">适合：爱折腾技术、时间充裕的开发者</div>
+      <div class="pricing-grid reveal">
+        <!-- L1 -->
+        <div class="tier-card spot">
+          <div class="tier-code">TIER L1 · SELF-DEPLOY</div>
+          <h3>完整 Skill 资产自部署版</h3>
+          <div class="price-row">
+            <span class="price-val" data-count="999" data-prefix="¥">¥999</span>
+            <span class="price-orig">早鸟前 10 席 <s>原价 ¥1,999</s></span>
+          </div>
+          <div class="price-sub">一次买断 · 适合有基础电脑动手能力的创作者</div>
+          <ul class="tier-feats">
+            <li><strong>全套脱敏可导入制片 Skill 规范包</strong>（总控 + 文案 + 封面 + 流程）</li>
+            <li><strong>含 7 年起号沉淀：</strong>黄金 3 秒钩子与高完播口播文案 Skill，直接喂给你的 AI</li>
+            <li><strong>避坑参数手册 + 四平台防限流词库</strong>（覆盖抖 / 视 / 红 / B 同步排雷）</li>
+            <li>交付后 <strong>7 天内限量文字答疑</strong></li>
+          </ul>
+          <div class="tier-foot-note">明确不含：远程桌面代配、核心私域变现圈与渠道直推分润</div>
+          <button class="btn-secondary tier-btn" type="button" data-open-qr="跑通｜意向 L1（¥999 自部署）｜电脑系统：Mac / Win">扫码咨询 L1（¥999）</button>
         </div>
-        <div class="path-card featured">
-          <div class="path-eyebrow">PATH 02 · DUAL SKILL PACK</div>
-          <h3>制片 + 7 年起号 Skill 自部署</h3>
-          <p>跳过从零写规范与踩坑阶段。除了脱敏制片规范与四平台合规清单，<strong>同步打包「0→1 起号结构 + 黄金前 3 秒钩子」可复用 Skill</strong>，直接装进你的 AI。</p>
-          <div class="path-fit">适合：有基础动手能力、想省下 2–3 周的创作者</div>
+
+        <!-- L2 Featured -->
+        <div class="tier-featured-wrap">
+          <div class="tier-card spot">
+            <span class="tier-ribbon">★ 主推核心档 · 1v1 跑通 + 变现圈 + 渠道分润</span>
+            <div class="tier-code">TIER L2 · 1V1 LAUNCH + PRIVATE CIRCLE</div>
+            <h3>1v1 远程跑通 + AI 变现核心私域圈</h3>
+            <div class="price-row">
+              <span class="price-val" data-count="2999" data-prefix="¥">¥2,999</span>
+              <span class="price-orig">早鸟前 10 席 <s>后续 ¥3,999</s></span>
+            </div>
+            <div class="price-sub">对标同行陪跑 ¥20,000+ · 适合职场人 / IP 博主 / 想靠 AI 变现接单</div>
+            <ul class="tier-feats">
+              <li>包含 <strong>L1 全部双核 Skill 资产包、避坑参数手册与四平台防限流词库</strong></li>
+              <li><strong>1 对 1 远程配通 + 0→1 起号定位指导</strong>，包跑出第 1 条 3D 成片与草稿箱 + <strong>14 天排障</strong></li>
+              <li><strong>入专属核心私域圈：</strong>共研 AI 账号变现、软件/工具开发售卖与 <strong>B 端企业服务落地</strong></li>
+              <li><strong>高价值前沿情报同步：</strong>持续提炼多个高价付费圈 AI 变现精华，帮你省下数万元入群费</li>
+            </ul>
+            <div class="comm-box">
+              <strong>渠道直推分润（单级直推 · 实单验收结算）：</strong><br>
+              推同款 Skill 成交返 <strong>¥1,000 / 单</strong> · 引荐 B 端企业定制成交分润 <strong>¥3,000 / 单</strong>
+            </div>
+            <div class="tier-foot-note">直推 3 单 Skill 或 1 单 B 端即可回本 · 先聊清楚环境再付款</div>
+            <button class="btn-primary tier-btn" type="button" data-open-qr="跑通｜意向 L2（¥2,999 跑通+私域圈）｜电脑系统：Mac / Win">扫码锁定 L2 早鸟（¥2,999）</button>
+          </div>
         </div>
-        <div class="path-card">
-          <div class="path-eyebrow">PATH 03 · 1V1 / STUDIO</div>
-          <h3>1v1 远程跑通 + 起号陪跑</h3>
-          <p>不想碰命令行和报错？直接由我 1 对 1 远程在你电脑配通全流程、<strong>包跑出第 1 条完整成片与草稿箱</strong>，并带你梳理账号定位与起号节奏；工作室亦可定制专属 3D 视觉。</p>
-          <div class="path-fit">适合：职场人、个人 IP 博主与团队负责人</div>
+
+        <!-- L3 -->
+        <div class="tier-card spot">
+          <div class="tier-code">TIER L3 · ENTERPRISE / STUDIO</div>
+          <h3>企业 / 工作室专属定制版</h3>
+          <div class="price-row">
+            <span class="price-val" data-count="5999" data-prefix="¥">¥5,999</span>
+            <span class="price-orig">每月限量 2 席</span>
+          </div>
+          <div class="price-sub">专属视觉风格差异化交付 · 适合企业团队 / 矩阵号操盘</div>
+          <ul class="tier-feats">
+            <li>包含 <strong>L2 全部资产、1v1 远程跑通、核心私域圈与渠道直推分润权益</strong></li>
+            <li>定制企业 / 工作室专属 <strong>3D 动效视觉预设</strong> + 品牌<strong>三尺寸封面母版</strong></li>
+            <li><strong>多账号矩阵批量配置</strong> + <strong>B 端业务提效梳理</strong> + <strong>30 天深度运维支持</strong></li>
+          </ul>
+          <div class="tier-foot-note">支持预约 15 分钟需求评估，确认可落地再签约</div>
+          <button class="btn-secondary tier-btn" type="button" data-open-qr="跑通｜意向 L3 企业定制（¥5,999）｜团队与设备：___">扫码预约 L3 定制（¥5,999）</button>
         </div>
       </div>
 
-      <div class="cta-panel reveal">
-        <h3>想确认你的电脑能不能跑，或聊聊你的账号定位？</h3>
-        <p>点下面按钮一键复制私信口令，回到<strong>小红书 / 视频号 / 抖音</strong>私信窗口直接粘贴发我——能自己折腾的，我也会直接劝你省下钱。</p>
-        <div class="copy-preview" id="copyText">跑通｜目前最卡环节：___｜电脑系统：Mac / Win</div><br>
-        <button class="btn-primary" type="button" data-copy-dm>一键复制私信模板（关键词「跑通」）</button>
+      <!-- Interactive Single-Tier Commission Simulator -->
+      <div class="calc-panel reveal spot">
+        <div>
+          <h3 class="calc-head">L2 / L3 会员专属 · 单级直推分润测算器</h3>
+          <p class="calc-sub">拖动滑块模拟测算：把本来要花出去的广告投放费，直接分给真正用过这套系统的自己人。</p>
+          <div class="slider-row">
+            <div class="slider-lbl">
+              <span>推荐同款 Skill 体系成交（¥1,000 / 单）</span>
+              <b id="skillCntLbl">2 单</b>
+            </div>
+            <input type="range" id="skillSlider" min="0" max="10" value="2" aria-label="推荐同款 Skill 成交单数">
+          </div>
+          <div class="slider-row">
+            <div class="slider-lbl">
+              <span>引荐 B 端企业定制成交（¥3,000 / 单）</span>
+              <b id="b2bCntLbl">1 单</b>
+            </div>
+            <input type="range" id="b2bSlider" min="0" max="5" value="1" aria-label="引荐 B 端企业定制成交单数">
+          </div>
+        </div>
+        <div class="calc-result">
+          <div class="k">预计单级直推渠道分润</div>
+          <div class="big" id="commTotal">¥5,000</div>
+          <span class="calc-roi" id="commRoi">已覆盖 L2 门票并净盈 ¥2,001</span>
+          <div class="calc-fine">严格单级直推合作（绝无多级返佣），仅按实际签约交付验收单结算。</div>
+        </div>
+      </div>
+
+      <!-- Direct WeChat QR CTA Panel -->
+      <div class="qr-cta-panel reveal">
+        <div class="qr-frame" data-lightbox-img="assets/wechat_qr.png" data-lightbox-cap="马修个人微信二维码（添加时请备注：跑通 + 意向档位 + 电脑系统）" style="cursor:zoom-in;">
+          <img src="assets/wechat_qr.png" alt="马修微信二维码">
+        </div>
+        <div class="qr-cta-copy">
+          <h3>微信扫码添加马修，先聊清楚再决定</h3>
+          <p>电脑打开直接微信扫左侧二维码，手机打开可<strong>长按二维码识别添加</strong>。添加时建议复制下方备注，我会先帮你确认电脑环境是否兼容（能自己折腾的，我也会直接劝你省下钱）。</p>
+          <div class="copy-preview" id="bottomCopyText">跑通｜意向 L2（¥2,999）｜电脑系统：Mac / Win</div><br>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button class="btn-primary" type="button" data-copy-text="跑通｜意向 L2（¥2,999）｜电脑系统：Mac / Win">一键复制加好友备注</button>
+            <button class="btn-secondary" type="button" data-open-qr="跑通｜意向 L2（¥2,999）｜电脑系统：Mac / Win">放大微信二维码</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="boundary-strip reveal">
+        <strong>透明边界与安全承诺：</strong>第三方官方订阅（Google Antigravity / Codex / Nomibox 算力余额）、电脑硬件及合规网络环境均由学员自备；本服务仅收取<strong>系统架构资产、技术交付与私域交流服务费</strong>，绝不代充、绝不碰灰产协议脚本，多平台严格仅存草稿箱、人工确认后发布。渠道分润严格实行单级直推（绝无多级返佣），仅按实际签约交付验收单结算。
       </div>
     </div>
   </section>
@@ -1217,10 +1372,15 @@
   <!-- Footer -->
   <footer class="site-footer">
     <div class="container">
-      <strong>• 马修哥 / AIGC</strong> · AI 全自动制片系统公开架构展示页 V2.0 · 仅供学习交流，未经授权请勿用于商业二售或整篇搬运。<br>
-      合规说明：本页提及的第三方软件、平台订阅、算力余额（如 Google Antigravity、Codex、Nomibox）、电脑硬件及网络环境均需用户通过官方合规渠道自行开通与承担；任何多平台分发动作均应遵守各平台规则，坚持「只填草稿、人工确认发布」。账号数据受个人定位、行业竞争与持续执行影响，本体系提供成熟操盘方法与工程提效，不做夸张收益或效果承诺。
+      <strong>• 马修哥 / AIGC</strong> · AI 全自动制片系统公开架构与方案展示页 V3.0 · 仅供学习交流，未经授权请勿用于商业二售或整篇搬运。<br>
+      合规声明：账号数据与变现结果受个人定位、行业竞争与持续执行影响，本体系提供成熟操盘方法、工程提效与实战交流，不做夸张收益或效果承诺。
     </div>
   </footer>
+
+  <!-- Floating Quick WeChat Pill -->
+  <button class="float-qr-btn" id="floatQrBtn" type="button" data-open-qr="跑通｜咨询协助方案｜电脑系统：Mac / Win">
+    <span class="pulse-dot"></span>微信扫码咨询
+  </button>
 
   <!-- Lightbox Modal -->
   <div class="modal-backdrop" id="mediaModal" role="dialog" aria-modal="true" aria-label="预览大图或视频">
@@ -1231,24 +1391,139 @@
     </div>
   </div>
 
-  <!-- CTA Guide Modal -->
-  <div class="modal-backdrop" id="ctaModal" role="dialog" aria-modal="true" aria-label="私信领方案说明">
-    <div class="modal-box narrow">
+  <!-- WeChat QR Modal -->
+  <div class="modal-backdrop" id="qrModal" role="dialog" aria-modal="true" aria-label="微信扫码联系马修">
+    <div class="modal-box qr-modal">
       <button class="modal-close" type="button" data-close-modal aria-label="关闭">×</button>
-      <h3 style="margin:0 0 10px;color:#f5cb6c;font-size:21px;font-weight:900;">已准备好私信口令</h3>
-      <p style="margin:0 0 14px;color:#cbd5e1;font-size:13.8px;line-height:1.6;">复制下面这句话，回到 <strong>小红书 / 视频号 / 抖音</strong> 给马修哥发私信，我会按你的基础给最实在的建议和当前开放名额：</p>
-      <div class="copy-preview" style="width:100%;">跑通｜目前最卡环节：___｜电脑系统：Mac / Win</div>
-      <button class="btn-primary" type="button" style="width:100%;" data-copy-only>再次复制口令</button>
+      <div style="font-family:var(--mono);font-size:11px;color:#f6cf71;font-weight:700;letter-spacing:1.2px;margin-bottom:4px;">WECHAT DIRECT · 微信直连</div>
+      <h3 style="margin:0 0 6px;color:#ffffff;font-size:21px;font-weight:900;">扫码添加马修微信</h3>
+      <p style="margin:0;color:#98a6bb;font-size:13px;line-height:1.55;">电脑端微信扫码 · 手机端长按图片识别<br>先核对电脑与环境兼容性，合适再安排</p>
+      <div class="qr-modal-img">
+        <img src="assets/wechat_qr.png" alt="马修微信二维码">
+      </div>
+      <div class="copy-preview" id="qrRemarkText" style="width:100%;margin-bottom:12px;">跑通｜咨询协助方案｜电脑系统：Mac / Win</div>
+      <button class="btn-primary" id="qrCopyBtn" type="button" style="width:100%;">一键复制加好友备注</button>
+      <div style="margin-top:10px;font-size:11.5px;color:#7f8ea3;">L1 自部署 ¥999 · L2 跑通+私域圈 ¥2,999 · L3 企业定制 ¥5,999</div>
     </div>
   </div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite">已复制到剪贴板，去私信粘贴发我吧</div>
+  <div class="toast" id="toast" role="status" aria-live="polite">已复制加好友备注，扫码粘贴即可</div>
 
 <script>
 (() => {
-  const DM_TEMPLATE = '跑通｜目前最卡环节：___｜电脑系统：Mac / Win';
+  // 1) Top Scroll Progress Bar + Floating Contact Pill + Nav Scrollspy
+  const progressBar = document.getElementById('scrollProgress');
+  const floatBtn = document.getElementById('floatQrBtn');
+  const navLinks = [...document.querySelectorAll('.nav-links a')];
+  const spySections = navLinks.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
 
-  // 1) Hero console interactive tabs + gentle auto-cycle
+  function onScroll() {
+    const scrollTop = window.scrollY || document.documentElement.scrollTop;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    progressBar.style.width = Math.min(100, (scrollTop / maxScroll) * 100).toFixed(2) + '%';
+    floatBtn.classList.toggle('visible', scrollTop > 420);
+
+    let activeId = '';
+    for (const sec of spySections) {
+      if (sec.getBoundingClientRect().top <= 140) activeId = '#' + sec.id;
+    }
+    navLinks.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === activeId));
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // 2) Hero Ambient Constellation Canvas (lightweight, zero CDN)
+  const canvas = document.getElementById('heroCanvas');
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (canvas && !prefersReduced) {
+    const ctx = canvas.getContext('2d');
+    let cw = 0, ch = 0;
+    const mouse = { x: -999, y: -999 };
+    const pts = [];
+    const COUNT = 34;
+    function resize() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cw = rect.width; ch = rect.height;
+      canvas.width = Math.floor(cw * dpr);
+      canvas.height = Math.floor(ch * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+    for (let i = 0; i < COUNT; i++) {
+      pts.push({
+        x: Math.random() * cw, y: Math.random() * ch,
+        vx: (Math.random() - 0.5) * 0.28, vy: (Math.random() - 0.5) * 0.28,
+        r: Math.random() * 1.6 + 0.8, gold: i % 3 !== 0
+      });
+    }
+    canvas.parentElement.addEventListener('mousemove', (e) => {
+      const r = canvas.getBoundingClientRect();
+      mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;
+    });
+    canvas.parentElement.addEventListener('mouseleave', () => { mouse.x = -999; mouse.y = -999; });
+    function tick() {
+      ctx.clearRect(0, 0, cw, ch);
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i];
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > cw) p.vx *= -1;
+        if (p.y < 0 || p.y > ch) p.vy *= -1;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.gold ? 'rgba(246, 207, 113, 0.52)' : 'rgba(82, 139, 255, 0.48)';
+        ctx.fill();
+        for (let j = i + 1; j < pts.length; j++) {
+          const q = pts[j];
+          const d = Math.hypot(p.x - q.x, p.y - q.y);
+          if (d < 135) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y);
+            ctx.strokeStyle = `rgba(212, 161, 59, ${(1 - d / 135) * 0.14})`;
+            ctx.lineWidth = 0.8; ctx.stroke();
+          }
+        }
+        const dm = Math.hypot(p.x - mouse.x, p.y - mouse.y);
+        if (dm < 170) {
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y); ctx.lineTo(mouse.x, mouse.y);
+          ctx.strokeStyle = `rgba(246, 207, 113, ${(1 - dm / 170) * 0.28})`;
+          ctx.lineWidth = 1; ctx.stroke();
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // 3) 3D Perspective Tilt on Hero Console + Mouse Spotlight on Cards
+  const heroConsole = document.getElementById('heroConsole');
+  const consoleGlare = document.getElementById('consoleGlare');
+  if (heroConsole && !prefersReduced) {
+    heroConsole.addEventListener('mousemove', (e) => {
+      const r = heroConsole.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width;
+      const py = (e.clientY - r.top) / r.height;
+      const rx = (0.5 - py) * 7;
+      const ry = (px - 0.5) * 8;
+      heroConsole.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      consoleGlare.style.setProperty('--gx', `${(px * 100).toFixed(1)}%`);
+      consoleGlare.style.setProperty('--gy', `${(py * 100).toFixed(1)}%`);
+    });
+    heroConsole.addEventListener('mouseleave', () => {
+      heroConsole.style.transform = 'rotateX(0deg) rotateY(0deg)';
+    });
+  }
+  document.querySelectorAll('.spot').forEach((card) => {
+    card.addEventListener('mousemove', (e) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      card.style.setProperty('--my', `${e.clientY - r.top}px`);
+    });
+  });
+
+  // 4) Hero Console Interactive Tabs + Auto-Cycle
   const heroData = [
     { cap: '01 · 早 8:00 手机收到 3 个去重选题，刷牙选完即开工', tag: 'STAGE 01' },
     { cap: '02 · 3 段高光数字人出镜 + 硬件工作台，其余全屏硬核干货', tag: 'STAGE 03' },
@@ -1259,8 +1534,7 @@
   const heroTabs = [...document.querySelectorAll('[data-hero-tab]')];
   const heroCapTitle = document.getElementById('heroCapTitle');
   const heroCapTag = document.getElementById('heroCapTag');
-  let heroIdx = 0;
-  let heroPaused = false;
+  let heroIdx = 0, heroPaused = false;
   function setHero(i) {
     heroIdx = i;
     heroImgs.forEach((im, idx) => im.classList.toggle('active', idx === i));
@@ -1268,15 +1542,10 @@
     heroCapTitle.textContent = heroData[i].cap;
     heroCapTag.textContent = heroData[i].tag;
   }
-  heroTabs.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      heroPaused = true;
-      setHero(Number(btn.dataset.heroTab));
-    });
-  });
+  heroTabs.forEach((btn) => btn.addEventListener('click', () => { heroPaused = true; setHero(Number(btn.dataset.heroTab)); }));
   setInterval(() => { if (!heroPaused) setHero((heroIdx + 1) % heroData.length); }, 4200);
 
-  // 2) Interactive 6-Stage Workbench
+  // 5) Interactive 6-Stage Workbench
   const stages = [
     {
       num: 'STAGE 01', name: '早 8 点选题雷达', mini: '去重扫描 · 每日 Top 3',
@@ -1322,11 +1591,15 @@
   const stageDesc = document.getElementById('stageDesc');
   const stageChecks = document.getElementById('stageChecks');
 
-  function renderStage(idx) {
+  function renderStage(idx, animate) {
     const s = stages[idx];
     [...stageList.children].forEach((b, i) => b.classList.toggle('active', i === idx));
-    stageImg.src = s.img;
-    stageImg.alt = s.name;
+    if (animate) {
+      stageImg.classList.add('fading');
+      setTimeout(() => { stageImg.src = s.img; stageImg.alt = s.name; stageImg.classList.remove('fading'); }, 120);
+    } else {
+      stageImg.src = s.img; stageImg.alt = s.name;
+    }
     stageTitle.textContent = `${s.num} · ${s.name}`;
     stageGate.textContent = s.gate;
     stageGate.className = s.auto ? 'gate-pill auto' : 'gate-pill';
@@ -1339,12 +1612,12 @@
     btn.className = 'stage-btn' + (idx === 0 ? ' active' : '');
     btn.dataset.stageBtn = String(idx);
     btn.innerHTML = `<div class="top"><span>${s.num}</span><span>${s.auto ? 'AUTO' : 'GATE'}</span></div><div class="name">${s.name}</div><div class="mini">${s.mini}</div>`;
-    btn.addEventListener('click', () => renderStage(idx));
+    btn.addEventListener('click', () => renderStage(idx, true));
     stageList.appendChild(btn);
   });
-  renderStage(0);
+  renderStage(0, false);
 
-  // 3) Interactive 4x16 Architecture Topology
+  // 6) 4x16 Interactive Topology with Animated Pulse Connectors
   const layers = [
     {
       l: 'LAYER 01', n: '总控调度层',
@@ -1385,7 +1658,7 @@
   ];
   const topoLayers = document.getElementById('topoLayers');
   const topoDetail = document.getElementById('topoDetail');
-  layers.forEach((ly) => {
+  layers.forEach((ly, li) => {
     const row = document.createElement('div');
     row.className = 'topo-layer';
     const badge = document.createElement('div');
@@ -1408,9 +1681,14 @@
     row.appendChild(badge);
     row.appendChild(grid);
     topoLayers.appendChild(row);
+    if (li < layers.length - 1) {
+      const conn = document.createElement('div');
+      conn.className = 'layer-connector';
+      topoLayers.appendChild(conn);
+    }
   });
 
-  // 4) Gates filter
+  // 7) Gates Filter
   const filterBtns = [...document.querySelectorAll('[data-gate-filter]')];
   const gateItems = [...document.querySelectorAll('#gatesGrid .gate-item')];
   filterBtns.forEach((btn) => {
@@ -1421,7 +1699,33 @@
     });
   });
 
-  // 5) Case video play/pause toggle
+  // 8) Interactive Single-Tier Commission Simulator
+  const skillSlider = document.getElementById('skillSlider');
+  const b2bSlider = document.getElementById('b2bSlider');
+  const skillCntLbl = document.getElementById('skillCntLbl');
+  const b2bCntLbl = document.getElementById('b2bCntLbl');
+  const commTotal = document.getElementById('commTotal');
+  const commRoi = document.getElementById('commRoi');
+  function updateCalc() {
+    const s = Number(skillSlider.value);
+    const b = Number(b2bSlider.value);
+    const sum = s * 1000 + b * 3000;
+    skillCntLbl.textContent = `${s} 单`;
+    b2bCntLbl.textContent = `${b} 单`;
+    commTotal.textContent = '¥' + sum.toLocaleString('en-US');
+    if (sum >= 2999) {
+      commRoi.textContent = `已覆盖 L2 门票并净盈 ¥${(sum - 2999).toLocaleString('en-US')}`;
+    } else if (sum > 0) {
+      commRoi.textContent = `距离回本还差 ¥${(2999 - sum).toLocaleString('en-US')}`;
+    } else {
+      commRoi.textContent = '直推 3 单 Skill 或 1 单 B 端即可回本';
+    }
+  }
+  skillSlider.addEventListener('input', updateCalc);
+  b2bSlider.addEventListener('input', updateCalc);
+  updateCalc();
+
+  // 9) Video Play/Pause
   document.querySelectorAll('[data-toggle-vid]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const vid = btn.closest('.media-box').querySelector('video');
@@ -1430,11 +1734,13 @@
     });
   });
 
-  // 6) Modals (Media Lightbox + CTA Copy Guide)
+  // 10) Lightbox & WeChat QR Modal + Clipboard Copy
   const mediaModal = document.getElementById('mediaModal');
   const modalMedia = document.getElementById('modalMedia');
   const modalCap = document.getElementById('modalCap');
-  const ctaModal = document.getElementById('ctaModal');
+  const qrModal = document.getElementById('qrModal');
+  const qrRemarkText = document.getElementById('qrRemarkText');
+  const qrCopyBtn = document.getElementById('qrCopyBtn');
   const toast = document.getElementById('toast');
   let toastTimer = null;
 
@@ -1442,14 +1748,42 @@
     toast.textContent = msg;
     toast.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+  async function copyText(str) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(str);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = str; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      showToast('已复制加好友备注，扫码后直接粘贴发我即可');
+    } catch {
+      showToast('请长按上方备注文字手动复制');
+    }
   }
   function closeAllModals() {
     mediaModal.classList.remove('open');
-    ctaModal.classList.remove('open');
+    qrModal.classList.remove('open');
     modalMedia.innerHTML = '';
     document.body.classList.remove('modal-open');
   }
+
+  document.querySelectorAll('[data-open-qr]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const remark = el.dataset.openQr || '跑通｜咨询协助方案｜电脑系统：Mac / Win';
+      qrRemarkText.textContent = remark;
+      qrModal.classList.add('open');
+      document.body.classList.add('modal-open');
+    });
+  });
+  qrCopyBtn.addEventListener('click', () => copyText(qrRemarkText.textContent));
+  document.querySelectorAll('[data-copy-text]').forEach((el) => {
+    el.addEventListener('click', () => copyText(el.dataset.copyText));
+  });
   document.querySelectorAll('[data-lightbox-img]').forEach((el) => {
     el.addEventListener('click', () => {
       modalMedia.innerHTML = `<img src="${el.dataset.lightboxImg}" alt="放大预览">`;
@@ -1466,51 +1800,47 @@
       document.body.classList.add('modal-open');
     });
   });
-  document.querySelectorAll('[data-open-cta]').forEach((el) => {
-    el.addEventListener('click', () => {
-      ctaModal.classList.add('open');
-      document.body.classList.add('modal-open');
-    });
-  });
   document.querySelectorAll('[data-close-modal]').forEach((el) => el.addEventListener('click', closeAllModals));
-  [mediaModal, ctaModal].forEach((m) => {
-    m.addEventListener('click', (e) => { if (e.target === m) closeAllModals(); });
-  });
+  [mediaModal, qrModal].forEach((m) => m.addEventListener('click', (e) => { if (e.target === m) closeAllModals(); }));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllModals(); });
 
-  async function copyDM(openGuide) {
-    try {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(DM_TEMPLATE);
-      } else {
-        const ta = document.createElement('textarea');
-        ta.value = DM_TEMPLATE; ta.style.position = 'fixed'; ta.style.opacity = '0';
-        document.body.appendChild(ta); ta.select(); document.execCommand('copy');
-        document.body.removeChild(ta);
-      }
-      showToast('已复制「跑通」私信口令，回去粘贴发我即可');
-    } catch {
-      showToast('请长按复制上方口令文本');
+  // 11) Scroll Reveal + Count-Up Numbers + Benchmark Bars Fill
+  function animateCount(el) {
+    if (el.dataset.counted) return;
+    el.dataset.counted = '1';
+    const target = Number(el.dataset.count);
+    const prefix = el.dataset.prefix || '';
+    const suffix = el.dataset.suffix || '';
+    if (prefersReduced) { el.textContent = prefix + target.toLocaleString('en-US') + suffix; return; }
+    const start = performance.now();
+    const dur = 850;
+    function step(now) {
+      const p = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = prefix + Math.round(target * eased).toLocaleString('en-US') + suffix;
+      if (p < 1) requestAnimationFrame(step);
     }
-    if (openGuide) {
-      ctaModal.classList.add('open');
-      document.body.classList.add('modal-open');
-    }
+    requestAnimationFrame(step);
   }
-  document.querySelectorAll('[data-copy-dm]').forEach((el) => el.addEventListener('click', () => copyDM(true)));
-  document.querySelectorAll('[data-copy-only]').forEach((el) => el.addEventListener('click', () => copyDM(false)));
 
-  // 7) Scroll reveal with safe fallback
   const reveals = document.querySelectorAll('.reveal');
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
-        if (en.isIntersecting) { en.target.classList.add('is-visible'); io.unobserve(en.target); }
+        if (en.isIntersecting) {
+          en.target.classList.add('is-visible');
+          en.target.querySelectorAll('[data-bar-w]').forEach((b) => { b.style.width = b.dataset.barW + '%'; });
+          en.target.querySelectorAll('[data-count]').forEach(animateCount);
+          io.unobserve(en.target);
+        }
       });
-    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+    }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
     reveals.forEach((r) => io.observe(r));
   } else {
-    reveals.forEach((r) => r.classList.add('is-visible'));
+    reveals.forEach((r) => {
+      r.classList.add('is-visible');
+      r.querySelectorAll('[data-bar-w]').forEach((b) => { b.style.width = b.dataset.barW + '%'; });
+    });
   }
 })();
 </script>
